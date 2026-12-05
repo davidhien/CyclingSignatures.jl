@@ -9,6 +9,11 @@
 # Refuses to write if the package source or the fixture inputs have uncommitted
 # changes, so that the recorded commit identifies the code that produced the
 # values.
+#
+# `meta.commit` is the HEAD at generation time, not the last commit that changed
+# the inputs. Regenerating on a later commit therefore changes that line even
+# when no value changes. Such a one-line diff is harmless; only changes to the
+# values need a reason.
 
 using TOML
 
