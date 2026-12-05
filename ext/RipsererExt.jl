@@ -4,10 +4,6 @@ using CyclingSignatures
 using Distances: pairwise
 using Ripserer
 
-function __init__()
-    @warn "Ripserer currently has a bug which makes this method return incorrect representatives. Consider using Val(:RipsererNoThreshold) or Val(:RipsererManualReconstruct) instead."
-end
-
 _ripserer_field(::Type{CyclingSignatures.FF{M}}) where {M} = Ripserer.Mod{M}
 _ripserer_field(::Type{Ripserer.Mod{M}}) where {M} = Ripserer.Mod{M}
 _ripserer_field(field::Type) = field

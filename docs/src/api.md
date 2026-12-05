@@ -86,10 +86,6 @@ When Ripserer is loaded, the package exposes three Ripserer-backed algorithms:
 threshold to Ripserer, and `Val(:RipsererManualReconstruct)` uses a thresholded filtration plus
 `Ripserer.reconstruct_cycle`.
 
-!!! warning
-    Ripserer currently has a bug which makes `Val(:Ripserer)` return incorrect representatives.
-    Consider using `Val(:RipsererNoThreshold)` or `Val(:RipsererManualReconstruct)` instead.
-
 `run_timed_experiment` records one `time_ns()` measurement per `cycling_signature` call and
 returns a `TimedRandomSubsegmentResult`. Use `run_paired_timed_experiments` to sample starts once
 and run multiple backends on those identical subsegments. The package returns plain Julia results;
