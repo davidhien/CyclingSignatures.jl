@@ -1,9 +1,9 @@
-# Writes test/data/lorenz.csv, the Lorenz trajectory used by the regression tests.
+# Writes test/data/lorenz.csv, the Lorenz trajectory used by the invariant tests.
 #
 # Run once by hand. The CSV is committed, so that updates to the ODE solver
 # can't change the fixture:
 #
-#   julia --project=. -e 'using TestEnv; TestEnv.activate(); include("test/regression/make-lorenz-data.jl")'
+#   julia --project=. -e 'using TestEnv; TestEnv.activate(); include("test/invariants/make-lorenz-data.jl")'
 
 using OrdinaryDiffEqTsit5
 
@@ -25,7 +25,7 @@ function make_lorenz_points()
 end
 
 points = make_lorenz_points()
-mkpath(REGRESSION_DATA_DIR)
+mkpath(TEST_DATA_DIR)
 write_points_csv(LORENZ_CSV, points, ("x", "y", "z"))
 read_points_csv(LORENZ_CSV) == points || error("CSV does not round-trip")
 println("wrote ", LORENZ_CSV)

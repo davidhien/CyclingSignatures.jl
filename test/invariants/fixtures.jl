@@ -1,4 +1,4 @@
-# Fixtures for the regression tests that don't depend on the H¹ basis.
+# Fixtures for the tests of values that don't depend on the H¹ basis.
 #
 # Everything is defined here instead of in `test-util.jl`, so that changing the
 # shared test helpers can never change the recorded reference values.
@@ -6,24 +6,24 @@
 using CyclingSignatures
 using LinearAlgebra: norm, normalize
 
-const REGRESSION_DATA_DIR = normpath(joinpath(@__DIR__, "..", "data"))
-const LORENZ_CSV = joinpath(REGRESSION_DATA_DIR, "lorenz.csv")
+const TEST_DATA_DIR = normpath(joinpath(@__DIR__, "..", "data"))
+const LORENZ_CSV = joinpath(TEST_DATA_DIR, "lorenz.csv")
 
 """
-    RegressionFixture(name, trajectory_space, segments)
+    InvariantFixture(name, trajectory_space, segments)
 
 A trajectory space together with the segments `(first_sample, last_sample)`
 whose cycling signatures are recorded. The filtration threshold is the
 trajectory space's `flt_max_heuristic`.
 """
-struct RegressionFixture
+struct InvariantFixture
     name::String
     trajectory_space::TrajectorySpace
     segments::Vector{Tuple{Int,Int}}
 end
 
-r_max(fixture::RegressionFixture) = fixture.trajectory_space.flt_max_heuristic
-n_samples(fixture::RegressionFixture) = length(time_domain(get_trajectory(fixture.trajectory_space)))
+r_max(fixture::InvariantFixture) = fixture.trajectory_space.flt_max_heuristic
+n_samples(fixture::InvariantFixture) = length(time_domain(get_trajectory(fixture.trajectory_space)))
 
 # ------------------------------------------------------------------------------
 # Curves
@@ -152,38 +152,38 @@ function lorenz_segments(n)
     return [windows; (1, n)]
 end
 
-function regression_fixtures()
+function invariant_fixtures()
     circle_x, circle_tx = circle_curve(CIRCLE_SUBDIVISION, 2)
     figure8_x, figure8_tx = figure8_curve(CIRCLE_SUBDIVISION, FIGURE8_LOBES)
     lorenz_x, lorenz_tx = lorenz_curve()
 
     return [
-        RegressionFixture(
+        InvariantFixture(
             "circle",
             trajectory_space_from_trajectory(circle_x, CURVE_BOXSIZE),
             circle_segments(),
         ),
-        RegressionFixture(
+        InvariantFixture(
             "figure8",
             trajectory_space_from_trajectory(figure8_x, CURVE_BOXSIZE),
             figure8_segments(),
         ),
-        RegressionFixture(
+        InvariantFixture(
             "lorenz",
             trajectory_space_from_trajectory(lorenz_x, LORENZ_BOXSIZE),
             lorenz_segments(size(lorenz_x, 2)),
         ),
-        RegressionFixture(
+        InvariantFixture(
             "utb_circle",
             utb_trajectory_space_from_trajectory(circle_x, circle_tx, CURVE_BOXSIZE, CURVE_SB_RADIUS),
             circle_segments(),
         ),
-        RegressionFixture(
+        InvariantFixture(
             "utb_figure8",
             utb_trajectory_space_from_trajectory(figure8_x, figure8_tx, CURVE_BOXSIZE, CURVE_SB_RADIUS),
             figure8_segments(),
         ),
-        RegressionFixture(
+        InvariantFixture(
             "utb_lorenz",
             utb_trajectory_space_from_trajectory(lorenz_x, lorenz_tx, LORENZ_BOXSIZE, LORENZ_SB_RADIUS),
             lorenz_segments(size(lorenz_x, 2)),
@@ -208,7 +208,7 @@ Smallest distance, in box units, of a quantized sample coordinate to a box
 boundary. In the unit tangent bundle this includes the coordinates of the
 ℓ∞-normalized tangent scaled by `sb_radius`.
 """
-function quantization_margin(fixture::RegressionFixture)
+function quantization_margin(fixture::InvariantFixture)
     points = get_trajectory(fixture.trajectory_space).trajectory
     comparison_space = get_comparison_space(fixture.trajectory_space)
     boxsize = comparison_space.boxsize
@@ -231,7 +231,7 @@ end
 
 Smallest distance between `r_max` and the distance of any two samples.
 """
-function threshold_margin(fixture::RegressionFixture)
+function threshold_margin(fixture::InvariantFixture)
     points = get_trajectory(fixture.trajectory_space).trajectory
     metric = get_metric(fixture.trajectory_space)
     r = r_max(fixture)
@@ -249,7 +249,7 @@ end
 Largest distance between consecutive samples, divided by `r_max`. The default
 `DistanceMatrix` backend needs this to be below 1 (curve hypothesis).
 """
-function max_step_ratio(fixture::RegressionFixture)
+function max_step_ratio(fixture::InvariantFixture)
     points = get_trajectory(fixture.trajectory_space).trajectory
     metric = get_metric(fixture.trajectory_space)
     steps = (metric(view(points, :, i), view(points, :, i + 1)) for i in 1:(size(points, 2) - 1))
@@ -266,7 +266,7 @@ Throws an error if the fixture violates the curve hypothesis, sits within the
 required margins of a quantization boundary or of `r_max`, or has a segment
 outside its samples.
 """
-function check_fixture(fixture::RegressionFixture)
+function check_fixture(fixture::InvariantFixture)
     n = n_samples(fixture)
     for (a, b) in fixture.segments
         1 <= a <= b <= n || error("$(fixture.name): segment ($a, $b) is outside 1:$n")
