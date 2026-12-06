@@ -449,7 +449,8 @@ function edge_boxes(cover::SBCubicalComparisonSpace, x1, x2)
         return [b1, b2]
     end
 
-    return edge_boxes_sphere_bundle(x1[1:d], x2[1:d], normalize(x1[d+1:end], Inf), normalize(x2[d+1:end], Inf), cover.sb_radius)
+    return edge_boxes_sphere_bundle(x1[1:d] ./ cover.boxsize, x2[1:d] ./ cover.boxsize,
+        normalize(x1[d+1:end], Inf), normalize(x2[d+1:end], Inf), cover.sb_radius)
 end
 
 # ==============================================================================
@@ -513,6 +514,14 @@ function edge_boxes(p1, p2, boxsize)
     return edge_boxes(p1, p2)
 end
 
+"""
+    edge_boxes_sphere_bundle(p1, p2, v1, v2, sb_radius)
+
+Centers of the boxes in the sphere bundle that the edge from `(p1, v1)` to
+`(p2, v2)` passes through. The positions `p1`, `p2` are in box units (data
+divided by the box size) and the tangents `v1`, `v2` are ℓ∞-normalized; the
+tangent part is scaled by `sb_radius`.
+"""
 function edge_boxes_sphere_bundle(p1, p2, v1, v2, sb_radius)
     lambdas = projection_max_switches(sb_radius * v1, sb_radius * v2)
 

@@ -387,6 +387,14 @@ end
     eb2 = edge_boxes(comp_space, utb_circle_data[:,1], utb_circle_data[:,5])
     @test all(==(4), length.(eb2))
 
+    # boxes 2 apart in the tangent direction: the spatial part must stay in box units
+    x1 = [1.03; 0.51; normalize([1.0, 0.05])]
+    x2 = [1.07; 0.55; normalize([1.0, 0.95])]
+    eb3 = edge_boxes(comp_space, x1, x2)
+    @test eb3[1] == [2, 1, 2, 0]
+    @test eb3[end] == [2, 1, 2, 2]
+    @test all(norm(b - c, Inf) <= 1 for (b, c) in zip(eb3, eb3[2:end]))
+
     #
     # test map cycle
     #
