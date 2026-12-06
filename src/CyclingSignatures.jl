@@ -55,6 +55,8 @@ include("H1Cohomology/ATTools.jl")
 using .ATTools
 
 include("ff.jl")
+const DEFAULT_FIELD = FF{2}
+
 include("comparison-space.jl")
 include("lin-alg-util.jl")
 include("dynamic-distance.jl")
@@ -89,5 +91,4 @@ export plot_cycspace_radius_frequency!,
 include("dm-persistence-birth-curves.jl")
 export birth_curves, CyclingBirthCurve
 
-DEFAULT_FIELD = FF{2}
 end

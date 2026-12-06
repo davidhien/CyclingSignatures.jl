@@ -14,6 +14,9 @@ include("test-util.jl")
 
     @test edges == [(1, 2), (2, 3), (3, 4), (4, 5), (1, 5)]
     @test coeffs == field.([1;1;1;1;-1])
+
+    # the default field must not make the result type-unstable
+    @inferred curve_cycle(1, 5)
 end
 
 @testset "vertex_to_essential_bar" begin
