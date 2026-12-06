@@ -98,7 +98,7 @@ for op in (:+, :-, :*)
 end
 
 Base.:/(i::FF{M}, j::FF{M}) where {M} = i * inv(j)
-Base.:-(i::FF{M}) where {M} = FF{M}(M - Int(i), false)
+Base.:-(i::FF{M}) where {M} = iszero(Int(i)) ? i : FF{M}(M - Int(i), false)
 Base.zero(::Type{FF{M}}) where {M} = FF{M}(0, false)
 Base.one(::Type{FF{M}}) where {M} = FF{M}(1, false)
 Base.sign(i::M) where {M<:FF} = ifelse(iszero(i), zero(M), one(M))
