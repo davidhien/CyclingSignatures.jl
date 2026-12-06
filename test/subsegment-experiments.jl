@@ -6,7 +6,7 @@ using Random
 using CyclingSignatures: sample_segment_starts
 
 
-include("test-util.jl")
+@isdefined(test_dimension_profile) || include("test-util.jl")
 
 const WARMUP_PROBE_RANGES = UnitRange{Int}[]
 

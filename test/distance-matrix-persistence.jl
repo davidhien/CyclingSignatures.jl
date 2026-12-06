@@ -6,7 +6,7 @@ import CyclingSignatures: curve_cycle, vertex_to_essential_bar, component_repres
 import CyclingSignatures: dm_components_first_pass_explicit, dm_components_second_pass_explicit
 import CyclingSignatures: dm_components_first_pass_implicit, dm_components_second_pass_implicit
 import CyclingSignatures: dm_components_explicit, dm_components_implicit
-include("test-util.jl")
+@isdefined(test_dimension_profile) || include("test-util.jl")
 
 @testset "curve_cycle" begin
     field = FF{3}

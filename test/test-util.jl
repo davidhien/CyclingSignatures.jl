@@ -1,3 +1,9 @@
+# Shared test fixtures. Test files include this as
+#     @isdefined(test_dimension_profile) || include("test-util.jl")
+# so that it is loaded once even when several test files run in the same module
+# (e.g. in one REPL session), and so that the linter does not report the
+# includes from the separate @safetestset modules as duplicates.
+
 function circle_time_series(subdivision, turns)
     a = LinRange(0, 2*π*turns, subdivision*turns + 1)
     return [cos.(a)'; sin.(a)']

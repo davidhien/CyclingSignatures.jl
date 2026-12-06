@@ -13,7 +13,7 @@ using CyclingSignatures.ATTools: boundaryMatrix
 using CyclingSignatures: cubical_vr_comparison_space_via_cover, map_cycle
 using CyclingSignatures: sb_cubical_vr_comparison_space_via_cover
 using CyclingSignatures: FF
-include("test-util.jl")
+@isdefined(test_dimension_profile) || include("test-util.jl")
 
 @testset "edge_boxes" begin
     p1 = [0; 0]

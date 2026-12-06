@@ -1,7 +1,7 @@
 using CyclingSignatures
 using Test
 using Distances: euclidean, normalize
-include("test-util.jl")
+@isdefined(test_dimension_profile) || include("test-util.jl")
 
 @testset "cycling signature w/o utb" begin
     @testset "simple circle data" begin
