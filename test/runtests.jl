@@ -15,6 +15,7 @@ const TEST_FILES = [
     "subsegment-experiments",
     "plotting-interface",
     "circular-coordinates",
+    "H1Cohomology/H1Test",
     "invariants",
 ]
 

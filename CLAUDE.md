@@ -39,11 +39,12 @@ Core types and how they connect:
 - **Coefficients**: `FF{p}` (`src/ff.jl`) is a prime field `<: Integer`. `DEFAULT_FIELD = FF{2}`.
 - **Experiments** (`src/subsegment-experiments.jl`, the largest file): `RandomSubsegmentExperiment(ts, segment_lengths, n_runs, seed)` → `run_experiment` → `RandomSubsegmentResult` (signatures indexed `[length][run]`), plus timed/paired variants for comparing backends and many analysis functions (`rank_distribution`, `cycspace_*`). These feed the plotting functions.
 - **Plotting**: `src/plotting-interface.jl` declares stubs that error unless an extension is loaded. `ext/PlotsPltExt.jl` (needs Plots + StatsPlots) and `ext/MakiePltExt.jl` implement the same functions. Known issue: both define methods with identical signatures, so loading both overwrites one (the "Method definition overwritten" warnings in tests). Non-mutating functions return `Plots.Plot` or `Makie.Figure` respectively.
-- **`ATTools`** (`src/H1Cohomology/`, submodule `using`-ed by the main module): cell/simplicial complexes, boundary matrices, `H1`/first-cohomology computations and circular coordinates, with camelCase names (older code style). `Cubical.jl` there is not included by `ATTools.jl`.
+- **`ATTools`** (`src/H1Cohomology/`, submodule `using`-ed by the main module): cell/simplicial complexes, boundary matrices, `H1`/first-cohomology computations and circular coordinates, with camelCase names (older code style). `Cubical.jl` (cubes and cubical sets, groundwork for cubical homology) is included but not exported.
 - **`src/sample-tools.jl`**: resampling/refinement helpers (`interpolate_to_distance`, `resample_to_distance`, `resample_to_consistent`) that make consecutive points close enough for the curve hypothesis. camelCase aliases (`interpolateToDistance`, …) remain for compatibility.
 
 ## Tests
 
 - `test/runtests.jl` wraps each file in `@safetestset`. Shared fixtures (circle/figure-8 trajectory spaces) are in `test/test-util.jl`, which test files `include`.
-- These files are **not** run by `runtests.jl`: `test/inclusion-map.jl`, `test/H1Cohomology/*`, `test/testfile.jl` (expects local JLD2 data) and `test/implementation-benchmarks/`.
+- `test/H1Cohomology/H1Test.jl` tests the `ATTools` internals (it includes the helpers `ZMatrixAlgebra.jl` and `H1LinealMeschulam.jl` from the same folder).
+- These files are **not** run by `runtests.jl`: `test/inclusion-map.jl`, `test/testfile.jl` (expects local JLD2 data) and `test/implementation-benchmarks/`.
 - `*.jld2` files are tracked via Git LFS (`.gitattributes`).
