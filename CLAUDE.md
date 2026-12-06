@@ -14,7 +14,9 @@ using Pkg; Pkg.add(url="https://github.com/davidhien/StepFunctions.jl")
 
 - Full test suite (~2.5 min, includes Plots/Makie/Ripserer extensions):
   `julia --project=. -e 'using Pkg; Pkg.test()'`
-- Single test file: `runtests.jl` has no file selection. Test deps (Ripserer, Plots, StatsPlots, Makie, OrdinaryDiffEqTsit5, SafeTestsets) live in `[extras]`/`[targets]`, so use TestEnv.jl (not installed in the global env by default):
+- Selected test files: pass their names (the file names in `test/` without `.jl`, listed in `TEST_FILES` in `test/runtests.jl`) as test arguments. Without arguments everything runs, as in CI:
+  `julia --project=. -e 'using Pkg; Pkg.test(test_args=["ff", "circular-coordinates"])'`
+- Interactive work: test deps (Ripserer, Plots, StatsPlots, Makie, OrdinaryDiffEqTsit5, SafeTestsets, TOML) live in `[extras]`/`[targets]`, so use TestEnv.jl (not installed in the global env by default) in a REPL that stays open, ideally with Revise, and re-`include` a test file after each change:
   `julia --project=. -e 'using TestEnv; TestEnv.activate(); include("test/cycling-signature.jl")'`
 - Docs (Documenter; `docs/src/getting-started.md` contains `@example` blocks that run a Lorenz example):
   `julia --project=docs -e 'using Pkg; Pkg.develop(path="."); Pkg.add(url="https://github.com/davidhien/StepFunctions.jl"); Pkg.instantiate(); include("docs/make.jl")'`
