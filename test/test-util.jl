@@ -25,8 +25,27 @@ function double_circle_time_series(subdivision, bits)
     return [a l[:,1]]
 end
 
-function normalized_circle_time_series(subdivision, turns)
-    return mapslices(v -> normalize(v, Inf), circle_time_series(subdivision, turns), dims=2)
+# Unit tangents of `circle_time_series(subdivision, turns)`.
+function circle_tangents(subdivision, turns)
+    a = LinRange(0, 2*π*turns, subdivision*turns + 1)
+    return [-sin.(a)'; cos.(a)']
+end
+
+# Unit tangents of `double_circle_time_series(subdivision, bits)`: the left lobe
+# runs counterclockwise, the right lobe clockwise, both leave the origin upwards.
+function double_circle_tangents(subdivision, bits)
+    a = LinRange(0, 2*π, subdivision + 1)[1:end-1]
+    l = [-sin.(a)'; cos.(a)']
+    r = [sin.(a)'; cos.(a)']
+    t = zeros(2, 0)
+    for b in bits
+        if b == 0
+            t = hcat(t, l)
+        elseif b == 1
+            t = hcat(t, r)
+        end
+    end
+    return [t [0.0, 1.0]]
 end
 
 function trajectory_space_for_points(points, boxsize, metric; flt_max_heuristic=nothing)
@@ -39,7 +58,7 @@ function trajectory_space_for_points(points, boxsize, metric; flt_max_heuristic=
 end
 
 function circle_trajectory_space(subdivision, turns; boxsize=0.2, metric=euclidean, flt_max_heuristic=nothing)
-    points = normalized_circle_time_series(subdivision, turns)
+    points = circle_time_series(subdivision, turns)
     return trajectory_space_for_points(points, boxsize, metric; flt_max_heuristic), points
 end
 
@@ -48,22 +67,23 @@ function figure8_trajectory_space(subdivision, bits; boxsize=0.2, metric=euclide
     return trajectory_space_for_points(points, boxsize, metric; flt_max_heuristic), points
 end
 
+# The points returned with the UTB trajectory spaces stack the curve points on
+# top of their unit tangents.
+function utb_trajectory_space_for_points(points, tangents, boxsize, sb_radius)
+    trajectory_space = utb_trajectory_space_from_trajectory(points, tangents, boxsize, sb_radius)
+    return trajectory_space, [points; tangents]
+end
+
 function utb_circle_trajectory_space(subdivision, turns; boxsize=0.2, sb_radius=1)
-    circle_points = normalized_circle_time_series(subdivision, turns)
-    circle_derivatives = circle_points[:, 2:end] - circle_points[:, 1:end-1]
-    points = [circle_points[:, 1:end-1]; circle_derivatives]
-    comp_space = sb_cubical_vr_comparison_space_via_cover(points, boxsize, sb_radius)
-    traj = RefinedEquidistantTrajectory(points)
-    return TrajectorySpace(traj, comp_space, DynamicDistance(2, sb_radius)), points
+    points = circle_time_series(subdivision, turns)
+    tangents = circle_tangents(subdivision, turns)
+    return utb_trajectory_space_for_points(points, tangents, boxsize, sb_radius)
 end
 
 function utb_figure8_trajectory_space(subdivision, bits; boxsize=0.2, sb_radius=1)
-    circle_points = double_circle_time_series(subdivision, bits)
-    circle_derivatives = circle_points[:, 2:end] - circle_points[:, 1:end-1]
-    points = [circle_points[:, 1:end-1]; circle_derivatives]
-    comp_space = sb_cubical_vr_comparison_space_via_cover(points, boxsize, sb_radius)
-    traj = RefinedEquidistantTrajectory(points)
-    return TrajectorySpace(traj, comp_space, DynamicDistance(2, sb_radius)), points
+    points = double_circle_time_series(subdivision, bits)
+    tangents = double_circle_tangents(subdivision, bits)
+    return utb_trajectory_space_for_points(points, tangents, boxsize, sb_radius)
 end
 
 function test_dimension_profile(alg, trajectory_space, r_max, ranges)
