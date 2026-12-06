@@ -2,6 +2,8 @@ using Test
 using CyclingSignatures
 using CyclingSignatures: induced_one_chain, annotate_chain
 using CyclingSignatures.ATTools: H1, coboundaryMatrix, circularCoordinates, liftCoordinate
+using CyclingSignatures.ATTools: liftOfCircleValuedFunction, vertexComponents
+using LinearAlgebra: norm
 @isdefined(test_dimension_profile) || include("test-util.jl")
 
 """
@@ -31,6 +33,23 @@ end
         @test all(c -> 0 <= c < 1, coords)
         @test windings ≈ [3]
         @test windings ≈ cycling_vector
+    end
+
+    @testset "lift is the minimum-norm least-squares solution" begin
+        two_circles = hcat(circle_time_series(40, 1), circle_time_series(40, 1) .+ [5, 0])
+        for (points, n_components) in ((double_circle_time_series(40, [0, 1]), 1), (two_circles, 2))
+            carrier = cubical_vr_comparison_space_via_cover(points, 0.2).carrier
+            h = H1(coboundaryMatrix(carrier.cplx, 0), coboundaryMatrix(carrier.cplx, 1))
+            components = vertexComponents(h.D0)
+            @test length(components) == n_components
+
+            F = liftOfCircleValuedFunction(h)
+            residual = h.D0 * transpose(F) + h.generatorMatrix
+            # least squares: the residual is orthogonal to the image of D0
+            @test norm(transpose(h.D0) * residual) < 1e-10
+            # minimum norm: zero mean on every component
+            @test all(c -> norm(sum(F[:, c], dims=2)) < 1e-10, components)
+        end
     end
 
     @testset "figure-8 traversed left, left, right" begin
