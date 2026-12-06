@@ -18,7 +18,7 @@ function windings_and_cycling_vector(points, boxsize)
     boxes = [round.(Int, p ./ boxsize) for p in eachcol(points)]
     vertices = [searchsortedfirst(eachcol(carrier.pts), b) for b in boxes]
     windings = map(axes(coords, 1)) do i
-        lifted = liftCoordinate(coords[i, :], vertices)
+        lifted = liftCoordinate(coords[i, vertices])
         return lifted[end] - lifted[1]
     end
     cycling_vector = annotate_chain(carrier, induced_one_chain(carrier, copy(boxes)))
