@@ -505,15 +505,6 @@ function edge_boxes(p1, p2)
     return boxes
 end
 
-function edge_boxes(p1, p2, boxsize)
-    error("This is deprecated due to inconsistencies")
-    if boxsize != 1
-        p1 /= boxsize
-        p2 /= boxsize
-    end
-    return edge_boxes(p1, p2)
-end
-
 """
     edge_boxes_sphere_bundle(p1, p2, v1, v2, sb_radius)
 
