@@ -92,15 +92,15 @@ function CubicalVRCarrier(pts::AbstractMatrix{S}) where S<:Integer
     end
 
     cplx = vr_incremental(pts, chebyshev, 1)
-    @info "Complex built with $(length(get(cplx.cells, 1, []))) edges and $(length(get(cplx.cells, 2, []))) triangles"
-    @info "Generating boundary matrices..."
+    @debug "Complex built with $(length(get(cplx.cells, 1, []))) edges and $(length(get(cplx.cells, 2, []))) triangles"
+    @debug "Generating boundary matrices..."
     D0 = coboundaryMatrix(cplx, 0)
     D1 = coboundaryMatrix(cplx, 1)
-    @info "Computing cohomology..."
+    @debug "Computing cohomology..."
     h1 = copy(transpose(firstCohomology(D0, D1)))
-    @info "Cohomology computation complete."
+    @debug "Cohomology computation complete."
     deleteAllBoundaryMatrices(cplx) # can be recomputed if necessary
-    @info "CubicalVRCarrier created with $(size(pts, 2)) points and $(size(h1,1)) cohomology basis vectors."
+    @debug "CubicalVRCarrier created with $(size(pts, 2)) points and $(size(h1,1)) cohomology basis vectors."
     size(h1,1) == 0 && @warn "The carrier has trivial first cohomology."
     return CubicalVRCarrier{S,typeof(h1)}(pts, cplx, h1)
 end
