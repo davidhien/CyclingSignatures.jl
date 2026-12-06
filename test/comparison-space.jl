@@ -330,14 +330,14 @@ end
     # test map_cycle
     n = size(circle_data, 2)
     simplices = map(i -> [i, mod1(i + 1, n)], 1:n)
-    coeffs = ones(Int, length(simplices) + 1)
+    coeffs = ones(Int, length(simplices))
 
     cycle = map_cycle(comp_space, circle_data, simplices, coeffs)
     @test cycle == [1] || cycle == [-1]
 
-    coeffs2 = ones(FF{7}, length(simplices) + 1)
+    coeffs2 = ones(FF{7}, length(simplices))
     cycle2 = map_cycle(comp_space, circle_data, simplices, coeffs2)
-    @test cycle2 == [FF{7}(1)] || cycle == [FF{7}(-1)]
+    @test cycle2 == [FF{7}(1)] || cycle2 == [FF{7}(-1)]
 
     coeffs3 = -coeffs
     cycle3 = map_cycle(comp_space, circle_data, simplices, coeffs3)
@@ -348,13 +348,8 @@ end
 end
 
 @testset "SBCubicalComparisonSpace" begin
-    # l_infty circle data
-    circle_data = mapslices(v -> normalize(v, Inf), circle_time_series(41, 1), dims=2)
-    # discrete derivative
-    circle_data_dd = circle_data[:, 2:end] - circle_data[:, 1:end-1]
-
-    # data in utb
-    utb_circle_data = [circle_data[:, 1:end-1]; circle_data_dd]
+    # circle in the unit tangent bundle, without the last sample (equal to the first)
+    utb_circle_data = [circle_time_series(41, 1); circle_tangents(41, 1)][:, 1:end-1]
 
     boxsize = .5
     sb_radius = 2
@@ -400,14 +395,14 @@ end
     #
     n = size(utb_circle_data, 2)
     simplices = map(i -> [i, mod1(i + 1, n)], 1:n)
-    coeffs = ones(Int, length(simplices) + 1)
+    coeffs = ones(Int, length(simplices))
 
     cycle = map_cycle(comp_space, utb_circle_data, simplices, coeffs)
     @test cycle == [1] || cycle == [-1]
 
-    coeffs2 = ones(FF{7}, length(simplices) + 1)
+    coeffs2 = ones(FF{7}, length(simplices))
     cycle2 = map_cycle(comp_space, utb_circle_data, simplices, coeffs2)
-    @test cycle2 == [FF{7}(1)] || cycle == [FF{7}(-1)]
+    @test cycle2 == [FF{7}(1)] || cycle2 == [FF{7}(-1)]
 
     coeffs3 = -coeffs
     cycle3 = map_cycle(comp_space, utb_circle_data, simplices, coeffs3)
