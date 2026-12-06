@@ -14,4 +14,5 @@ using CyclingSignatures
     @safetestset "sample-tools" begin include("sample-tools.jl") end
     @safetestset "subsegment-experiments" begin include("subsegment-experiments.jl") end
     @safetestset "plotting-interface" begin include("plotting-interface.jl") end
+    @safetestset "invariants" begin include("invariants.jl") end
 end
