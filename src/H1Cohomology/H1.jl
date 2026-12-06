@@ -24,12 +24,12 @@ end
 function firstCohomology(D0::AbstractSparseMatrix{T0,Int},
                                 D1::AbstractSparseMatrix{T1,Int}) where {T0 <: Integer, T1 <: Integer}
     D1 = copy(D1)
-	@info "Basic Reductions"
+	@debug "Basic Reductions"
     basicRed, colRemoved = basicReductions!(D1)
-	@info "Removing Max Spanning Tree"
+	@debug "Removing Max Spanning Tree"
 	removeMaxSpanningTree!(D0,D1,colRemoved)
 
-	@info "kernel computation started..."
+	@debug "kernel computation started..."
 	return d1Kernel!(D1,basicRed,colRemoved)
 end
 
@@ -40,9 +40,9 @@ Computes the kernel of a 1st boundary matrix.
 """
 function d1Kernel!(A::AbstractSparseMatrix{T,Int},kerOp::Stack{KernelOperation}=Stack{KernelOperation}(),colRemoved::Vector{Bool}=zeros(Bool,size(A,2))) where {T <: Integer}
 	m,n = size(A)
-	@info "coreductions started"
+	@debug "coreductions started"
 	redCored!(A, kerOp, colRemoved) # start with reductions and coreductions
-	@info string("coreductions removed ", count(colRemoved),"/" ,size(A,2)," columns.")
+	@debug string("coreductions removed ", count(colRemoved),"/" ,size(A,2)," columns.")
 	while ((i,rowNNZ,colNNZ) = findSmallestWeightReducableRow!(A))[1] !== nothing
 		nzCols = count(colNNZ .!= 0)
 		nzRows = count(rowNNZ .!= 0)
@@ -166,7 +166,7 @@ end
 Computes the kernel using row reduction.
 """
 function d1Kernel!(A::AbstractMatrix{T},kerOp::Stack{KernelOperation}=Stack{KernelOperation}(), colRemoved::Vector{Bool}=zeros(Bool,size(A,2))) where {T <: Integer}
-	@info "dense kernel algorithm started"
+	@debug "dense kernel algorithm started"
 	m,n = size(A)
 	approxNullspace = nullspace(Float64.(A))
 

@@ -4,18 +4,14 @@ using SparseArrays
 using Distances
 using Random
 
-#=
-include("../../src/H1Cohomology/H1.jl")
-include("../../src/H1Cohomology/ChainComplex.jl")
-include("../../src/H1Cohomology/AbstractCell.jl")
-include("../../src/H1Cohomology/Cubical.jl")
-include("../../src/H1Cohomology/Simplicial.jl")
-#include("../../src/H1Cohomology/CubicalConstructions.jl")
-include("../../src/H1Cohomology/Complex.jl")
-=#
-include("../../test/H1Cohomology/ZMatrixAlgebra.jl")
-include("../../test/H1Cohomology/H1LinealMeschulam.jl")
-include("../../src/AT-Tools-include-file.jl")
+using CyclingSignatures.ATTools
+# internals of ATTools that these tests use directly
+using CyclingSignatures.ATTools: apply!, CoredSparseMatrix, CoreductionOperation, createCellComplex,
+    CubicalSet, d1Kernel!, getMinEntryRowAndNumberOfZeroCols, makeCube1, nzPerRow, primaryFaces,
+    reduceRow!, ReductionOperation, restore!
+
+include("ZMatrixAlgebra.jl")
+include("H1LinealMeschulam.jl")
 
 # util methods
 function findZeroCols(A)
@@ -238,7 +234,7 @@ function vrcircle(n,r)
     theta = 2*pi*collect(0:1:n)/n
     data = [cos.(theta)'; sin.(theta)']
 
-    return vrIncremental(data, Distances.euclidean, r, maxdim=2)
+    return vr_incremental(data, Distances.euclidean, r, maxdim=2)
 end
 
 function testVRCircle(n,r)
@@ -255,7 +251,7 @@ function testVRCircle(n,r)
 end
 
 function testLinealMeschulamUsingSNF(n,k, runs,seed=2189)
-    Random.seed!(2189)
+    Random.seed!(seed)
     for i = 1:runs
         D0,D1 = lmsTestdata(n,k)
 
@@ -278,7 +274,7 @@ function testLinealMeschulamUsingSNF(n,k, runs,seed=2189)
 end
 
 function testLinealMeschulamUsingNullspace(n,k, runs,seed=2189)
-    Random.seed!(2189)
+    Random.seed!(seed)
     for i = 1:runs
         D0,D1 = lmsTestdata(n,k)
 
@@ -329,10 +325,10 @@ end;=#
 		@testset "25 vertices 2" for i = 300:200:2300
 			@test testLinealMeschulamUsingNullspace(25, i, 1)
 		end
-		@testset "35 vertices 1" for i = 100:20:300
+		@testset "25 vertices 3" for i = 100:20:300
 			@test testLinealMeschulamUsingNullspace(25, i, 1)
 		end
-		@testset "35 vertices 2" for i = 300:100:1200
+		@testset "25 vertices 4" for i = 300:100:1200
 			@test testLinealMeschulamUsingNullspace(25, i, 1)
 		end
 	end

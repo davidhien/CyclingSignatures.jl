@@ -5,7 +5,7 @@ using Test
 
 import CyclingSignatures: colspace_normal_form
 
-include("test-util.jl")
+@isdefined(test_dimension_profile) || include("test-util.jl")
 
 function test_ripserer_barcode_invariants(barcode, field; all_essential=false)
     if all_essential

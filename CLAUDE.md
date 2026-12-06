@@ -14,7 +14,9 @@ using Pkg; Pkg.add(url="https://github.com/davidhien/StepFunctions.jl")
 
 - Full test suite (~2.5 min, includes Plots/Makie/Ripserer extensions):
   `julia --project=. -e 'using Pkg; Pkg.test()'`
-- Single test file: `runtests.jl` has no file selection. Test deps (Ripserer, Plots, StatsPlots, Makie, OrdinaryDiffEqTsit5, SafeTestsets) live in `[extras]`/`[targets]`, so use TestEnv.jl (not installed in the global env by default):
+- Selected test files: pass their names (the file names in `test/` without `.jl`, listed in `TEST_FILES` in `test/runtests.jl`) as test arguments. Without arguments everything runs, as in CI:
+  `julia --project=. -e 'using Pkg; Pkg.test(test_args=["ff", "circular-coordinates"])'`
+- Interactive work: test deps (Ripserer, Plots, StatsPlots, Makie, OrdinaryDiffEqTsit5, SafeTestsets, TOML) live in `[extras]`/`[targets]`, so use TestEnv.jl (not installed in the global env by default) in a REPL that stays open, ideally with Revise, and re-`include` a test file after each change:
   `julia --project=. -e 'using TestEnv; TestEnv.activate(); include("test/cycling-signature.jl")'`
 - Docs (Documenter; `docs/src/getting-started.md` contains `@example` blocks that run a Lorenz example):
   `julia --project=docs -e 'using Pkg; Pkg.develop(path="."); Pkg.add(url="https://github.com/davidhien/StepFunctions.jl"); Pkg.instantiate(); include("docs/make.jl")'`
@@ -37,11 +39,12 @@ Core types and how they connect:
 - **Coefficients**: `FF{p}` (`src/ff.jl`) is a prime field `<: Integer`. `DEFAULT_FIELD = FF{2}`.
 - **Experiments** (`src/subsegment-experiments.jl`, the largest file): `RandomSubsegmentExperiment(ts, segment_lengths, n_runs, seed)` → `run_experiment` → `RandomSubsegmentResult` (signatures indexed `[length][run]`), plus timed/paired variants for comparing backends and many analysis functions (`rank_distribution`, `cycspace_*`). These feed the plotting functions.
 - **Plotting**: `src/plotting-interface.jl` declares stubs that error unless an extension is loaded. `ext/PlotsPltExt.jl` (needs Plots + StatsPlots) and `ext/MakiePltExt.jl` implement the same functions. Known issue: both define methods with identical signatures, so loading both overwrites one (the "Method definition overwritten" warnings in tests). Non-mutating functions return `Plots.Plot` or `Makie.Figure` respectively.
-- **`ATTools`** (`src/H1Cohomology/`, submodule `using`-ed by the main module): cell/simplicial complexes, boundary matrices, `H1`/first-cohomology computations and circular coordinates, with camelCase names (older code style). `Cubical.jl` there is not included by `ATTools.jl`.
+- **`ATTools`** (`src/H1Cohomology/`, submodule `using`-ed by the main module): cell/simplicial complexes, boundary matrices, `H1`/first-cohomology computations and circular coordinates, with camelCase names (older code style). `Cubical.jl` (cubes and cubical sets, groundwork for cubical homology) is included but not exported.
 - **`src/sample-tools.jl`**: resampling/refinement helpers (`interpolate_to_distance`, `resample_to_distance`, `resample_to_consistent`) that make consecutive points close enough for the curve hypothesis. camelCase aliases (`interpolateToDistance`, …) remain for compatibility.
 
 ## Tests
 
 - `test/runtests.jl` wraps each file in `@safetestset`. Shared fixtures (circle/figure-8 trajectory spaces) are in `test/test-util.jl`, which test files `include`.
-- These files are **not** run by `runtests.jl`: `test/inclusion-map.jl`, `test/H1Cohomology/*`, `test/testfile.jl` (expects local JLD2 data) and `test/implementation-benchmarks/`.
+- `test/H1Cohomology/H1Test.jl` tests the `ATTools` internals (it includes the helpers `ZMatrixAlgebra.jl` and `H1LinealMeschulam.jl` from the same folder).
+- These files are **not** run by `runtests.jl`: `test/inclusion-map.jl`, `test/testfile.jl` (expects local JLD2 data) and `test/implementation-benchmarks/`.
 - `*.jld2` files are tracked via Git LFS (`.gitattributes`).

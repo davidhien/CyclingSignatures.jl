@@ -67,6 +67,30 @@ end
         end
     end
 
+    @testset "Negation" begin
+        for M in (2, 3, 5, 43)
+            @test iszero(-zero(FF{M}))
+            @test -zero(FF{M}) == zero(FF{M})
+            for x in FF{M}.(0:(M - 1))
+                @test iszero(-x + x)
+                @test -(-x) == x
+            end
+        end
+    end
+
+    @testset "Values stay in 0:M-1" begin
+        for M in (2, 3, 5, 43)
+            elements = FF{M}.(0:(M - 1))
+            nonzero = elements[2:end]
+            @test all(x -> 0 <= Int(-x) < M, elements)
+            @test all(x -> 0 <= Int(inv(x)) < M, nonzero)
+            for op in (+, -, *)
+                @test all(0 <= Int(op(x, y)) < M for x in elements, y in elements)
+            end
+            @test all(0 <= Int(x / y) < M for x in elements, y in nonzero)
+        end
+    end
+
     @testset "Errors" begin
         @test_throws DomainError FF{4}(1)
         @test_throws DomainError FF{-1}(1)

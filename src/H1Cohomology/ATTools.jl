@@ -21,6 +21,7 @@ using SparseArrays
 
 include("ChainComplex.jl")
 include("AbstractCell.jl")
+include("Cubical.jl")
 include("Simplicial.jl")
 include("H1.jl")
 include("Complex.jl")

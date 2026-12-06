@@ -169,7 +169,7 @@ function remove_dependent_bars(birth_vector, cycling_vectors)
     # bars is assumed to be a vector of pairs (birth, signature)
     nz_vec = findall(v -> any(!=(0), v), cycling_vectors)
     if isempty(nz_vec)
-        return birth_vector[1:0], birth_vector[1:0]
+        return birth_vector[1:0], cycling_vectors[1:0]
     end
 
     cycling_vectors = cycling_vectors[nz_vec]

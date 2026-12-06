@@ -1,7 +1,7 @@
 using CyclingSignatures
 using Test
 using Distances: euclidean, normalize
-include("test-util.jl")
+@isdefined(test_dimension_profile) || include("test-util.jl")
 
 @testset "cycling signature w/o utb" begin
     @testset "simple circle data" begin
@@ -212,5 +212,11 @@ end
 
         @test dependent_births == [0.2]
         @test length(dependent_vectors) == 1
+
+        zero_vectors = [zeros(FF{3}, 2), zeros(FF{3}, 2)]
+        zero_births, zero_cycling_vectors = CyclingSignatures.remove_dependent_bars([0.1, 0.2], zero_vectors)
+        @test isempty(zero_births)
+        @test isempty(zero_cycling_vectors)
+        @test zero_cycling_vectors isa typeof(zero_vectors)
     end
 end

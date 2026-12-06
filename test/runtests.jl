@@ -1,18 +1,35 @@
 using Test, SafeTestsets
 using CyclingSignatures
 
+# Test files in test/, without the .jl extension. Each runs in its own module.
+const TEST_FILES = [
+    "ff",
+    "distance-matrix-persistence",
+    "lin-alg-util",
+    "dynamic-distance",
+    "comparison-space",
+    "trajectory",
+    "cycling-signature",
+    "ripserer-extension",
+    "sample-tools",
+    "subsegment-experiments",
+    "plotting-interface",
+    "circular-coordinates",
+    "H1Cohomology/H1Test",
+    "invariants",
+]
+
+# Run only some files by passing their names, e.g.
+#   julia --project=. -e 'using Pkg; Pkg.test(test_args=["ff", "invariants"])'
+# Without arguments, all files run.
+const SELECTED_FILES = isempty(ARGS) ? TEST_FILES : ARGS
+let unknown = setdiff(SELECTED_FILES, TEST_FILES)
+    isempty(unknown) || error("Unknown test files: $(join(unknown, ", ")). Available: $(join(TEST_FILES, ", "))")
+end
 
 @testset "Test" begin
-    @safetestset "ff" begin include("ff.jl") end
-    @safetestset "distance-matrix-persistence" begin include("distance-matrix-persistence.jl") end
-    @safetestset "lin-alg-util" begin include("lin-alg-util.jl") end
-    @safetestset "dynamic-distance" begin include("dynamic-distance.jl") end
-    @safetestset "comparison-space" begin include("comparison-space.jl") end
-    @safetestset "trajectory" begin include("trajectory.jl") end
-    @safetestset "cycling-signature" begin include("cycling-signature.jl") end
-    @safetestset "ripserer-extension" begin include("ripserer-extension.jl") end
-    @safetestset "sample-tools" begin include("sample-tools.jl") end
-    @safetestset "subsegment-experiments" begin include("subsegment-experiments.jl") end
-    @safetestset "plotting-interface" begin include("plotting-interface.jl") end
-    @safetestset "invariants" begin include("invariants.jl") end
+    for name in SELECTED_FILES
+        path = joinpath(@__DIR__, name * ".jl")
+        @eval @safetestset $name begin include($path) end
+    end
 end

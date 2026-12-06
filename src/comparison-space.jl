@@ -92,15 +92,15 @@ function CubicalVRCarrier(pts::AbstractMatrix{S}) where S<:Integer
     end
 
     cplx = vr_incremental(pts, chebyshev, 1)
-    @info "Complex built with $(length(get(cplx.cells, 1, []))) edges and $(length(get(cplx.cells, 2, []))) triangles"
-    @info "Generating boundary matrices..."
+    @debug "Complex built with $(length(get(cplx.cells, 1, []))) edges and $(length(get(cplx.cells, 2, []))) triangles"
+    @debug "Generating boundary matrices..."
     D0 = coboundaryMatrix(cplx, 0)
     D1 = coboundaryMatrix(cplx, 1)
-    @info "Computing cohomology..."
+    @debug "Computing cohomology..."
     h1 = copy(transpose(firstCohomology(D0, D1)))
-    @info "Cohomology computation complete."
+    @debug "Cohomology computation complete."
     deleteAllBoundaryMatrices(cplx) # can be recomputed if necessary
-    @info "CubicalVRCarrier created with $(size(pts, 2)) points and $(size(h1,1)) cohomology basis vectors."
+    @debug "CubicalVRCarrier created with $(size(pts, 2)) points and $(size(h1,1)) cohomology basis vectors."
     size(h1,1) == 0 && @warn "The carrier has trivial first cohomology."
     return CubicalVRCarrier{S,typeof(h1)}(pts, cplx, h1)
 end
@@ -144,20 +144,19 @@ end
 """
     fix_edge(carrier::CubicalVRCarrier, box1, box2)
 
-Searches for a (short) shortest path between the boxes.
-Note that current implementation is not well-defined since it may be random which way a missing box is bypassed.
+Searches for a shortest path of carrier boxes from `box1` to `box2` and returns
+the vertex indices of its boxes. If several shortest paths exist, the first one
+found by the breadth-first search is returned.
 """
 function fix_edge(carrier::CubicalVRCarrier, box1, box2)
     dist = chebyshev(box1, box2)
-    if dist == 0
-        return [box1]
-    elseif dist == 1
-        return push!([box1], box2)
+    if dist <= 1
+        path = dist == 0 ? [box1] : [box1, box2]
     else
         boxes_filtered = filter(v -> max(chebyshev(v, box1), chebyshev(v, box2)) <= dist + 2, eachcol(carrier.pts))
-        edge_boxes = boxes_bfs_shortest_path(boxes_filtered, box1, box2)
-        return map(b -> searchsortedfirst(eachcol(carrier.pts), b), edge_boxes)
+        path = boxes_bfs_shortest_path(boxes_filtered, box1, box2)
     end
+    return map(b -> searchsortedfirst(eachcol(carrier.pts), b), path)
 end
 
 """
@@ -450,7 +449,8 @@ function edge_boxes(cover::SBCubicalComparisonSpace, x1, x2)
         return [b1, b2]
     end
 
-    return edge_boxes_sphere_bundle(x1[1:d], x2[1:d], normalize(x1[d+1:end], Inf), normalize(x2[d+1:end], Inf), cover.sb_radius)
+    return edge_boxes_sphere_bundle(x1[1:d] ./ cover.boxsize, x2[1:d] ./ cover.boxsize,
+        normalize(x1[d+1:end], Inf), normalize(x2[d+1:end], Inf), cover.sb_radius)
 end
 
 # ==============================================================================
@@ -505,15 +505,14 @@ function edge_boxes(p1, p2)
     return boxes
 end
 
-function edge_boxes(p1, p2, boxsize)
-    error("This is deprecated due to inconsistencies")
-    if boxsize != 1
-        p1 /= boxsize
-        p2 /= boxsize
-    end
-    return edge_boxes(p1, p2)
-end
+"""
+    edge_boxes_sphere_bundle(p1, p2, v1, v2, sb_radius)
 
+Centers of the boxes in the sphere bundle that the edge from `(p1, v1)` to
+`(p2, v2)` passes through. The positions `p1`, `p2` are in box units (data
+divided by the box size) and the tangents `v1`, `v2` are ℓ∞-normalized; the
+tangent part is scaled by `sb_radius`.
+"""
 function edge_boxes_sphere_bundle(p1, p2, v1, v2, sb_radius)
     lambdas = projection_max_switches(sb_radius * v1, sb_radius * v2)
 

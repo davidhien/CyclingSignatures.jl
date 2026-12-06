@@ -649,14 +649,6 @@ function find_inconsistent_boxes(X, t, d=1)
     return unique([t[[is_inconsistent; false]] t[[false; is_inconsistent]]], dims=2)
 end
 
-function quantize_sb(VF_t, r)
-    VF_t_rescaled = similar(VF_t)
-    for (j, col) in enumerate(eachcol(VF_t))
-        @views VF_t_rescaled[:, j] = r .* col ./ norm(col, Inf)
-    end
-    return quantize(VF_t_rescaled, 1)
-end
-
 function remove_successive_duplicates(t)
     t_new = [t[1]]
     for i = 2:length(t)
