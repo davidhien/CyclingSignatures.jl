@@ -1,0 +1,42 @@
+using Test
+using CyclingSignatures
+using CyclingSignatures: induced_one_chain, annotate_chain
+using CyclingSignatures.ATTools: H1, coboundaryMatrix, circularCoordinates, liftCoordinate
+@isdefined(test_dimension_profile) || include("test-util.jl")
+
+"""
+Circular coordinates of the comparison space covering `points`, lifted along
+the trajectory. Returns the net winding of each coordinate over the trajectory,
+the coordinates themselves, and the trajectory's integer cycling vector.
+"""
+function windings_and_cycling_vector(points, boxsize)
+    carrier = cubical_vr_comparison_space_via_cover(points, boxsize).carrier
+    h = H1(coboundaryMatrix(carrier.cplx, 0), coboundaryMatrix(carrier.cplx, 1))
+    @test carrier.h1 == transpose(h.generatorMatrix)   # same basis as the carrier
+
+    coords = circularCoordinates(h)
+    boxes = [round.(Int, p ./ boxsize) for p in eachcol(points)]
+    vertices = [searchsortedfirst(eachcol(carrier.pts), b) for b in boxes]
+    windings = map(axes(coords, 1)) do i
+        lifted = liftCoordinate(coords[i, :], vertices)
+        return lifted[end] - lifted[1]
+    end
+    cycling_vector = annotate_chain(carrier, induced_one_chain(carrier, copy(boxes)))
+    return windings, coords, cycling_vector
+end
+
+@testset "circular coordinates" begin
+    @testset "circle traversed 3 times" begin
+        windings, coords, cycling_vector = windings_and_cycling_vector(circle_time_series(40, 3), 0.2)
+        @test all(c -> 0 <= c < 1, coords)
+        @test windings ≈ [3]
+        @test windings ≈ cycling_vector
+    end
+
+    @testset "figure-8 traversed left, left, right" begin
+        # coordinate i winds as often as cocycle i evaluates on the loop
+        windings, _, cycling_vector = windings_and_cycling_vector(double_circle_time_series(40, [0, 0, 1]), 0.2)
+        @test length(windings) == 2
+        @test windings ≈ cycling_vector
+    end
+end

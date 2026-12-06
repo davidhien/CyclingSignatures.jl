@@ -1,12 +1,20 @@
-LSQR_TOL = 1e-11
+const LSQR_TOL = 1e-11
 
 struct H1
     # Note: thus far it is implicitely assumed that the ordering of the basis
     # of H₀ is consistent with the order of the points in the set x.
-    generatorMatrix::SparseMatrixCSC{Int,Int} # of first cohomology, rows are generators
+    generatorMatrix::SparseMatrixCSC{Int,Int} # of first cohomology, columns are generators
     D0::SparseMatrixCSC{Int,Int} # first COboundary matrix
     D1::SparseMatrixCSC{Int,Int} # second COboundary matrix
 end
+
+"""
+    H1(D0, D1)
+
+First cohomology of the complex with coboundary matrices `D0` and `D1`, with an
+integer basis computed by `firstCohomology`.
+"""
+H1(D0::SparseMatrixCSC{Int,Int}, D1::SparseMatrixCSC{Int,Int}) = H1(firstCohomology(D0, D1), D0, D1)
 
 function betti_1(h::H1)
     return size(h.generatorMatrix,2)
@@ -30,14 +38,14 @@ end
 computes the l2 norms of the generators
 """
 function norms(h::H1, A=I; LSQR_ATOL = LSQR_TOL, LSQR_RTOL = LSQR_TOL)
-    liftMatrix = liftOfCircleValuedFunction(h, A, LSQR_ATOL = LSQR_TOL, LSQR_RTOL = LSQR_TOL)
+    liftMatrix = liftOfCircleValuedFunction(h, A; LSQR_ATOL, LSQR_RTOL)
     realcocycles = h.D0 * liftMatrix' + generatorMatrix(h)*A
 
     return mapslices(norm,realcocycles,dims=[1])
 end
 
 function harmonicCocycles(h::H1, A=I; LSQR_ATOL = LSQR_TOL, LSQR_RTOL = LSQR_TOL)
-    liftMatrix = liftOfCircleValuedFunction(h, A, LSQR_ATOL = LSQR_TOL, LSQR_RTOL = LSQR_TOL)
+    liftMatrix = liftOfCircleValuedFunction(h, A; LSQR_ATOL, LSQR_RTOL)
     return h.D0 * liftMatrix' + generatorMatrix(h)*A
 end
 
@@ -49,7 +57,7 @@ function corresponding to the i-th generator of h on the basis of C^0 of h
 which was used to compute h.D0.
 """
 function circularCoordinates(h::H1, A=I; LSQR_ATOL = LSQR_TOL, LSQR_RTOL = LSQR_TOL)
-    coord = liftOfCircleValuedFunction(h, A, LSQR_ATOL = LSQR_TOL, LSQR_RTOL = LSQR_TOL)
+    coord = liftOfCircleValuedFunction(h, A; LSQR_ATOL, LSQR_RTOL)
     return mod.(coord, 1)
 end
 
@@ -78,6 +86,14 @@ function liftOfCircleValuedFunction(h::H1, A=I; LSQR_ATOL = LSQR_TOL, LSQR_RTOL 
 
     return coordinates
 end
+
+"""
+    signedS1Distance(a, b)
+
+Signed length of the shortest step from `a` to `b` on the circle ℝ/ℤ, in
+[-1/2, 1/2].
+"""
+signedS1Distance(a, b) = (d = b - a; d - round(d))
 
 function liftCoordinates(coordinates, t_indices)
     return mapslices(x -> liftCoordinate(x,t_indices), coordinates, dims=[2])

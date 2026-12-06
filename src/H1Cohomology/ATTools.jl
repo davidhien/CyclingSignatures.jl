@@ -15,6 +15,7 @@ import SparseArrays: SparseMatrixCSC
 using DataStructures
 using Distances: chebyshev, pairwise
 using Graphs
+using IterativeSolvers: lsqr
 using LinearAlgebra
 using MetaGraphs
 using SparseArrays
