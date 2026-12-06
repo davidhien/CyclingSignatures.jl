@@ -144,20 +144,19 @@ end
 """
     fix_edge(carrier::CubicalVRCarrier, box1, box2)
 
-Searches for a (short) shortest path between the boxes.
-Note that current implementation is not well-defined since it may be random which way a missing box is bypassed.
+Searches for a shortest path of carrier boxes from `box1` to `box2` and returns
+the vertex indices of its boxes. If several shortest paths exist, the first one
+found by the breadth-first search is returned.
 """
 function fix_edge(carrier::CubicalVRCarrier, box1, box2)
     dist = chebyshev(box1, box2)
-    if dist == 0
-        return [box1]
-    elseif dist == 1
-        return push!([box1], box2)
+    if dist <= 1
+        path = dist == 0 ? [box1] : [box1, box2]
     else
         boxes_filtered = filter(v -> max(chebyshev(v, box1), chebyshev(v, box2)) <= dist + 2, eachcol(carrier.pts))
-        edge_boxes = boxes_bfs_shortest_path(boxes_filtered, box1, box2)
-        return map(b -> searchsortedfirst(eachcol(carrier.pts), b), edge_boxes)
+        path = boxes_bfs_shortest_path(boxes_filtered, box1, box2)
     end
+    return map(b -> searchsortedfirst(eachcol(carrier.pts), b), path)
 end
 
 """

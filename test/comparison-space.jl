@@ -285,6 +285,8 @@ end
         @test pts_v[ind[1]] == [1, 2]
         @test pts_v[ind[end]] == [-1, 2]
         @test pts_v[ind[2]] == [0, 3]
+        @test pts_v[fix_edge(carrier, [2, 2], [2, 2])] == [[2, 2]]
+        @test pts_v[fix_edge(carrier, [2, 2], [2, 3])] == [[2, 2], [2, 3]]
 
 
         boxes = sort(filter(p -> norm(p, Inf) == 2, pts_v), by=p -> atan(p[1], p[2])) # counter-clockwise order
